@@ -1,0 +1,39 @@
+name: build
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash screen-extender/mac/build-app.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ScreenExtender-mac
+          path: screen-extender/mac/build/ScreenExtender.zip
+
+  pi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pguyot/arm-runner-action@v2
+        id: arm
+        with:
+          base_image: raspios_lite_arm64:latest
+          image_additional_mb: 400
+          cpu: cortex-a53
+          copy_repository_path: /opt/src
+          bootpartition: 1
+          commands: |
+            bash /opt/src/screen-extender/pi/install.sh
+      - name: Compress image
+        run: |
+          mv "${{ steps.arm.outputs.image }}" pi-screen.img
+          xz -T0 -6 pi-screen.img
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pi-screen-image
+          path: pi-screen.img.xz
