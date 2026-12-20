@@ -1,0 +1,12 @@
+[Unit]
+Description=Screen receiver (shows the Mac's extra display)
+After=network-online.target avahi-daemon.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/screen-receiver/receiver.py
+Restart=always
+RestartSec=1
+
+[Install]
+WantedBy=multi-user.target
